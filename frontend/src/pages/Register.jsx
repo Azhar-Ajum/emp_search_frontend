@@ -1,0 +1,13 @@
+import { useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
+import api, { errorMessage, getData } from '../api'
+import { useToast } from '../components/Toast'
+import { AuthArt } from './Login'
+
+export default function Register(){
+ const [form,setForm]=useState({name:'',email:'',password:'',confirmPassword:''});const[show,setShow]=useState(false);const[loading,setLoading]=useState(false);const toast=useToast();const navigate=useNavigate()
+ if(localStorage.getItem('user'))return <Navigate to="/dashboard" replace/>
+ const submit=async(e)=>{e.preventDefault();if(form.password!==form.confirmPassword)return toast('Passwords do not match','error');setLoading(true);try{const{name,email,password}=form;const res=await api.post('/auth/register',{name,email,password});const data=getData(res);if(data?.user){localStorage.setItem('user',JSON.stringify(data.user));navigate('/dashboard')}else navigate('/login');toast('Account created successfully!')}catch(err){toast(errorMessage(err),'error')}finally{setLoading(false)}}
+ return <div className="auth-page"><AuthArt/><main className="auth-main"><div className="auth-box"><h1>Create your account</h1><p className="subtitle">Start building a smarter employee directory.</p><form className="auth-form" onSubmit={submit}><div className="field"><label>Full name</label><input className="input" required placeholder="Your full name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></div><div className="field"><label>Email address</label><input className="input" type="email" required placeholder="you@company.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></div><div className="field"><label>Password</label><div className="password-wrap"><input className="input" type={show?'text':'password'} minLength="6" required placeholder="Minimum 6 characters" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/><button type="button" className="eye-btn" onClick={()=>setShow(!show)}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></div><div className="field"><label>Confirm password</label><input className="input" type={show?'text':'password'} required placeholder="Repeat your password" value={form.confirmPassword} onChange={e=>setForm({...form,confirmPassword:e.target.value})}/></div><button className="btn btn-primary auth-submit" disabled={loading}>{loading?<span className="spinner"/>:'Create account'}</button></form><p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p></div></main></div>
+}
